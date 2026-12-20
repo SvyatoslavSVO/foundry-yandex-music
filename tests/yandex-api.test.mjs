@@ -110,7 +110,7 @@ test("YandexMusicAPI.getTrackStreamUrl resolves direct and proxied MP3 URL", asy
   const calls = [];
   const mockFetch = async (url, opts) => {
     calls.push({ url, opts });
-    if (url.includes("/download-info")) {
+    if (decodeURIComponent(url).includes("/tracks/555/download-info")) {
       return {
         ok: true,
         status: 200,
