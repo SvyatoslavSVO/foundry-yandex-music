@@ -35,11 +35,12 @@ jobs:
           GITHUB_REF_NAME: ${{ github.ref_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          export VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           node -e '
             const fs = require("node:fs");
             const version = process.env.VERSION;
+            if (!version) throw new Error("VERSION is empty");
             const repo = process.env.GITHUB_REPOSITORY;
             const manifest = JSON.parse(fs.readFileSync("module.json", "utf8"));
             manifest.version = version;
@@ -47,7 +48,7 @@ jobs:
             manifest.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
             manifest.download = `https://github.com/${repo}/releases/download/v${version}/module.zip`;
             fs.writeFileSync("module.json", JSON.stringify(manifest, null, 2) + "\n");
-          ' VERSION="$VERSION"
+          '
 
       - name: Package module.zip
         run: |
