@@ -1,0 +1,64 @@
+name: Release Foundry Module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Resolve version and update module.json
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.VERSION;
+            const repo = process.env.GITHUB_REPOSITORY;
+            const manifest = JSON.parse(fs.readFileSync("module.json", "utf8"));
+            manifest.version = version;
+            manifest.url = `https://github.com/${repo}`;
+            manifest.manifest = `https://github.com/${repo}/releases/latest/download/module.json`;
+            manifest.download = `https://github.com/${repo}/releases/download/v${version}/module.zip`;
+            fs.writeFileSync("module.json", JSON.stringify(manifest, null, 2) + "\n");
+          ' VERSION="$VERSION"
+
+      - name: Package module.zip
+        run: |
+          zip -r module.zip module.json scripts styles templates lang README.md LICENSE
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: v${{ steps.meta.outputs.version }}
+          generate_release_notes: true
+          files: |
+            module.json
+            module.zip

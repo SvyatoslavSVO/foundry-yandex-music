@@ -1,0 +1,80 @@
+{
+  "YM": {
+    "App": {
+      "Title": "Yandex Music"
+    },
+    "Sidebar": {
+      "OpenButton": "Yandex Music"
+    },
+    "Settings": {
+      "OAuthToken": {
+        "Name": "Yandex Music OAuth Token (GM Only)",
+        "Hint": "Stored in world settings (scope: world), editable only by the GM, and never transmitted to players over sockets."
+      },
+      "ProxyUrl": {
+        "Name": "CORS Proxy URL (Optional)",
+        "Hint": "Proxy server address to bypass browser CORS restrictions (e.g., https://your-proxy.workers.dev or http://localhost:8787)."
+      },
+      "DefaultVolume": {
+        "Name": "Default Volume",
+        "Hint": "Initial volume for the built-in Yandex Music player (0.0 – 1.0)."
+      },
+      "TestConnection": "Test Connection"
+    },
+    "Tabs": {
+      "Search": "Search",
+      "Playlists": "My Playlists",
+      "Likes": "Liked Tracks"
+    },
+    "Search": {
+      "Placeholder": "Search tracks, artists, albums, or playlists...",
+      "TypeAll": "All",
+      "TypeTrack": "Tracks",
+      "TypeAlbum": "Albums",
+      "TypePlaylist": "Playlists",
+      "Button": "Search",
+      "Tracks": "Tracks",
+      "Albums": "Albums",
+      "Playlists": "Playlists"
+    },
+    "Actions": {
+      "Play": "Play",
+      "Open": "Open",
+      "Back": "Back",
+      "Refresh": "Refresh",
+      "ImportTrack": "Import track to Foundry playlist",
+      "ImportPlaylist": "Import playlist to Foundry"
+    },
+    "Labels": {
+      "TracksCount": "track(s)"
+    },
+    "Player": {
+      "NothingPlaying": "Nothing playing",
+      "PlayPause": "Play / Pause",
+      "Stop": "Stop",
+      "Prev": "Previous Track",
+      "Next": "Next Track",
+      "Loop": "Loop Track",
+      "NonGmNotice": "Playback is controlled by the GM. You receive the synchronized stream and can adjust your local volume below."
+    },
+    "Import": {
+      "Started": "Importing tracks into Foundry playlist...",
+      "PlaylistDescription": "Imported from Yandex Music. Note: direct track stream URLs are temporary.",
+      "TrackSuccess": "Track \"{track}\" added to Foundry playlist \"{playlist}\".",
+      "PlaylistSuccess": "Imported {count} track(s) into playlist \"{playlist}\"."
+    },
+    "Status": {
+      "Checking": "Checking connection...",
+      "ConnectedAs": "Connected as: {name}",
+      "Loading": "Loading...",
+      "EmptyPlaylists": "No personal playlists found.",
+      "EmptyLikes": "Your liked tracks list is empty."
+    },
+    "Errors": {
+      "NoToken": "Yandex Music OAuth token is not configured.",
+      "ConfigureTokenHint": "Configure your Yandex Music OAuth token in Module Settings (Configure Settings → Yandex Music Integration).",
+      "AutoplayBlocked": "Browser blocked audio autoplay. Click anywhere in Foundry VTT to enable sound.",
+      "ImportFailed": "Failed to resolve track stream URLs for import."
+    }
+  }
+}

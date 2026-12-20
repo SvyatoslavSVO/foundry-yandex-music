@@ -1,0 +1,267 @@
+<div class="ym-container">
+  {{#if isGM}}
+    <nav class="ym-tabs">
+      <button type="button" class="ym-tab {{#if (eq activeTab 'search')}}active{{/if}}" data-action="switchTab" data-tab="search">
+        <i class="fas fa-search"></i> {{localize "YM.Tabs.Search"}}
+      </button>
+      <button type="button" class="ym-tab {{#if (eq activeTab 'playlists')}}active{{/if}}" data-action="switchTab" data-tab="playlists">
+        <i class="fas fa-list-ul"></i> {{localize "YM.Tabs.Playlists"}}
+      </button>
+      <button type="button" class="ym-tab {{#if (eq activeTab 'likes')}}active{{/if}}" data-action="switchTab" data-tab="likes">
+        <i class="fas fa-heart"></i> {{localize "YM.Tabs.Likes"}}
+      </button>
+      <button type="button" class="ym-tab ym-refresh-btn" data-action="refreshTab" title="{{localize 'YM.Actions.Refresh'}}">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+    </nav>
+
+    {{#unless hasToken}}
+      <div class="ym-banner ym-banner-warn">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>{{localize "YM.Errors.ConfigureTokenHint"}}</span>
+      </div>
+    {{/unless}}
+
+    {{#if errorMessage}}
+      <div class="ym-banner ym-banner-error">
+        <i class="fas fa-times-circle"></i>
+        <span>{{errorMessage}}</span>
+      </div>
+    {{/if}}
+
+    <div class="ym-content">
+      {{#if loading}}
+        <div class="ym-loading">
+          <i class="fas fa-spinner fa-spin"></i> {{localize "YM.Status.Loading"}}
+        </div>
+      {{else if openedCollection}}
+        <div class="ym-collection-header">
+          <button type="button" class="ym-back-btn" data-action="closeCollection">
+            <i class="fas fa-arrow-left"></i> {{localize "YM.Actions.Back"}}
+          </button>
+          <h3>{{openedCollection.title}}</h3>
+        </div>
+        <ul class="ym-track-list">
+          {{#each openedCollection.tracks}}
+            <li class="ym-track-row {{#if isCurrent}}playing{{/if}}">
+              {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+              <div class="ym-track-meta">
+                <div class="ym-track-title">{{title}}</div>
+                <div class="ym-track-artist">{{artists}}</div>
+              </div>
+              <span class="ym-track-duration">{{durationLabel}}</span>
+              <div class="ym-row-actions">
+                <button type="button" data-action="playTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.Play'}}">
+                  <i class="fas fa-play"></i>
+                </button>
+                <button type="button" data-action="importTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.ImportTrack'}}">
+                  <i class="fas fa-file-import"></i>
+                </button>
+              </div>
+            </li>
+          {{/each}}
+        </ul>
+      {{else if (eq activeTab "search")}}
+        <form class="ym-search-form">
+          <input type="text" name="ym-query" value="{{searchQuery}}" placeholder="{{localize 'YM.Search.Placeholder'}}" />
+          <select name="ym-type">
+            <option value="all" {{#if (eq searchType "all")}}selected{{/if}}>{{localize "YM.Search.TypeAll"}}</option>
+            <option value="track" {{#if (eq searchType "track")}}selected{{/if}}>{{localize "YM.Search.TypeTrack"}}</option>
+            <option value="album" {{#if (eq searchType "album")}}selected{{/if}}>{{localize "YM.Search.TypeAlbum"}}</option>
+            <option value="playlist" {{#if (eq searchType "playlist")}}selected{{/if}}>{{localize "YM.Search.TypePlaylist"}}</option>
+          </select>
+          <button type="submit" data-action="search">
+            <i class="fas fa-search"></i> {{localize "YM.Search.Button"}}
+          </button>
+        </form>
+
+        {{#if searchResults.tracks.length}}
+          <h4 class="ym-section-title">{{localize "YM.Search.Tracks"}}</h4>
+          <ul class="ym-track-list">
+            {{#each searchResults.tracks}}
+              <li class="ym-track-row {{#if isCurrent}}playing{{/if}}">
+                {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+                <div class="ym-track-meta">
+                  <div class="ym-track-title">{{title}}</div>
+                  <div class="ym-track-artist">{{artists}}</div>
+                </div>
+                <span class="ym-track-duration">{{durationLabel}}</span>
+                <div class="ym-row-actions">
+                  <button type="button" data-action="playTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.Play'}}">
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <button type="button" data-action="importTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.ImportTrack'}}">
+                    <i class="fas fa-file-import"></i>
+                  </button>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{/if}}
+
+        {{#if searchResults.albums.length}}
+          <h4 class="ym-section-title">{{localize "YM.Search.Albums"}}</h4>
+          <ul class="ym-card-list">
+            {{#each searchResults.albums}}
+              <li class="ym-card-row">
+                {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+                <div class="ym-track-meta">
+                  <div class="ym-track-title">{{title}}</div>
+                  <div class="ym-track-artist">{{artists}} {{#if year}}({{year}}){{/if}}</div>
+                </div>
+                <div class="ym-row-actions">
+                  <button type="button" data-action="openAlbum" data-album-id="{{id}}" title="{{localize 'YM.Actions.Open'}}">
+                    <i class="fas fa-folder-open"></i>
+                  </button>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{/if}}
+
+        {{#if searchResults.playlists.length}}
+          <h4 class="ym-section-title">{{localize "YM.Search.Playlists"}}</h4>
+          <ul class="ym-card-list">
+            {{#each searchResults.playlists}}
+              <li class="ym-card-row">
+                {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+                <div class="ym-track-meta">
+                  <div class="ym-track-title">{{title}}</div>
+                  <div class="ym-track-artist">{{owner}} • {{trackCount}}</div>
+                </div>
+                <div class="ym-row-actions">
+                  <button type="button" data-action="openPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.Open'}}">
+                    <i class="fas fa-folder-open"></i>
+                  </button>
+                  <button type="button" data-action="playPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.Play'}}">
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <button type="button" data-action="importPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.ImportPlaylist'}}">
+                    <i class="fas fa-file-import"></i>
+                  </button>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{/if}}
+
+      {{else if (eq activeTab "playlists")}}
+        {{#if userPlaylists.length}}
+          <ul class="ym-card-list">
+            {{#each userPlaylists}}
+              <li class="ym-card-row">
+                {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+                <div class="ym-track-meta">
+                  <div class="ym-track-title">{{title}}</div>
+                  <div class="ym-track-artist">{{trackCount}} {{localize "YM.Labels.TracksCount"}}</div>
+                </div>
+                <div class="ym-row-actions">
+                  <button type="button" data-action="openPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.Open'}}">
+                    <i class="fas fa-folder-open"></i>
+                  </button>
+                  <button type="button" data-action="playPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.Play'}}">
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <button type="button" data-action="importPlaylist" data-uid="{{uid}}" data-kind="{{kind}}" title="{{localize 'YM.Actions.ImportPlaylist'}}">
+                    <i class="fas fa-file-import"></i>
+                  </button>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="ym-empty">{{localize "YM.Status.EmptyPlaylists"}}</p>
+        {{/if}}
+
+      {{else if (eq activeTab "likes")}}
+        {{#if likedTracks.length}}
+          <ul class="ym-track-list">
+            {{#each likedTracks}}
+              <li class="ym-track-row {{#if isCurrent}}playing{{/if}}">
+                {{#if coverUrl}}<img class="ym-cover" src="{{coverUrl}}" alt="" />{{/if}}
+                <div class="ym-track-meta">
+                  <div class="ym-track-title">{{title}}</div>
+                  <div class="ym-track-artist">{{artists}}</div>
+                </div>
+                <span class="ym-track-duration">{{durationLabel}}</span>
+                <div class="ym-row-actions">
+                  <button type="button" data-action="playTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.Play'}}">
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <button type="button" data-action="importTrack" data-track-id="{{id}}" title="{{localize 'YM.Actions.ImportTrack'}}">
+                    <i class="fas fa-file-import"></i>
+                  </button>
+                </div>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class="ym-empty">{{localize "YM.Status.EmptyLikes"}}</p>
+        {{/if}}
+      {{/if}}
+    </div>
+  {{else}}
+    <div class="ym-player-only-notice">
+      <i class="fas fa-headphones"></i>
+      <p>{{localize "YM.Player.NonGmNotice"}}</p>
+    </div>
+  {{/if}}
+
+  <footer class="ym-player-bar">
+    <div class="ym-now-playing">
+      {{#if player.track}}
+        {{#if player.track.coverUrl}}
+          <img class="ym-cover-sm" src="{{player.track.coverUrl}}" alt="" />
+        {{/if}}
+        <div class="ym-track-meta">
+          <div class="ym-track-title">{{player.track.title}}</div>
+          <div class="ym-track-artist">{{player.track.artists}}</div>
+        </div>
+      {{else}}
+        <div class="ym-track-meta">
+          <div class="ym-track-title">{{localize "YM.Player.NothingPlaying"}}</div>
+        </div>
+      {{/if}}
+    </div>
+
+    <div class="ym-progress-row">
+      <span class="ym-time-current">{{player.currentTimeLabel}}</span>
+      <input
+        type="range"
+        class="ym-seek-slider"
+        min="0"
+        max="{{player.duration}}"
+        value="{{player.currentTime}}"
+        {{#unless isGM}}disabled{{/unless}}
+      />
+      <span class="ym-time-duration">{{player.durationLabel}}</span>
+    </div>
+
+    <div class="ym-controls-row">
+      {{#if isGM}}
+        <div class="ym-transport">
+          <button type="button" data-action="prevTrack" {{#unless player.canPrev}}disabled{{/unless}} title="{{localize 'YM.Player.Prev'}}">
+            <i class="fas fa-step-backward"></i>
+          </button>
+          <button type="button" data-action="togglePlay" {{#unless player.track}}disabled{{/unless}} title="{{localize 'YM.Player.PlayPause'}}">
+            <i class="fas {{#if player.isPlaying}}fa-pause{{else}}fa-play{{/if}}"></i>
+          </button>
+          <button type="button" data-action="stopTrack" {{#unless player.track}}disabled{{/unless}} title="{{localize 'YM.Player.Stop'}}">
+            <i class="fas fa-stop"></i>
+          </button>
+          <button type="button" data-action="nextTrack" {{#unless player.canNext}}disabled{{/unless}} title="{{localize 'YM.Player.Next'}}">
+            <i class="fas fa-step-forward"></i>
+          </button>
+          <button type="button" class="{{#if player.loop}}active{{/if}}" data-action="toggleLoop" title="{{localize 'YM.Player.Loop'}}">
+            <i class="fas fa-redo"></i>
+          </button>
+        </div>
+      {{/if}}
+
+      <div class="ym-volume-control">
+        <i class="fas fa-volume-up"></i>
+        <input type="range" class="ym-volume-slider" min="0" max="100" value="{{player.volumePercent}}" />
+      </div>
+    </div>
+  </footer>
+</div>

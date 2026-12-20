@@ -1,0 +1,41 @@
+{
+  "id": "foundry-yandex-music",
+  "title": "Yandex Music Integration",
+  "description": "Integrate Yandex Music into Foundry VTT: browse search, personal playlists and likes, import tracks into Foundry playlists, and play synchronized audio for all connected players via sockets.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "SvyatoslavSVO",
+      "url": "https://github.com/SvyatoslavSVO"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/yandex-music.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "url": "https://github.com/SvyatoslavSVO/foundry-yandex-music",
+  "manifest": "https://github.com/SvyatoslavSVO/foundry-yandex-music/releases/latest/download/module.json",
+  "download": "https://github.com/SvyatoslavSVO/foundry-yandex-music/releases/latest/download/module.zip",
+  "readme": "https://github.com/SvyatoslavSVO/foundry-yandex-music/blob/main/README.md",
+  "bugs": "https://github.com/SvyatoslavSVO/foundry-yandex-music/issues",
+  "license": "MIT"
+}
