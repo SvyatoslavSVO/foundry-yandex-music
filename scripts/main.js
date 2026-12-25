@@ -16,8 +16,11 @@ function syncApiConfig() {
   if (!apiInstance) return;
   const cfg = getModuleConfig();
   apiInstance.setConfig({ token: cfg.token, proxyUrl: cfg.proxyUrl });
-  if (playerInstance && Number.isFinite(cfg.defaultVolume)) {
-    playerInstance.setVolume(cfg.defaultVolume);
+  if (playerInstance) {
+    playerInstance.setProxyAudio(cfg.proxyAudio);
+    if (Number.isFinite(cfg.defaultVolume)) {
+      playerInstance.setVolume(cfg.defaultVolume);
+    }
   }
 }
 
@@ -38,7 +41,9 @@ Hooks.once("ready", () => {
     token: cfg.token,
     proxyUrl: cfg.proxyUrl
   });
-  playerInstance = new YandexMusicPlayer(apiInstance, cfg.defaultVolume);
+  playerInstance = new YandexMusicPlayer(apiInstance, cfg.defaultVolume, {
+    proxyAudio: cfg.proxyAudio
+  });
   playerInstance.registerSocket();
 
   const mod = game.modules.get(MODULE_ID);

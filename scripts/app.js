@@ -45,7 +45,8 @@ export class YandexMusicApp extends HandlebarsApplicationMixin(ApplicationV2) {
       nextTrack: YandexMusicApp._onNextTrack,
       toggleLoop: YandexMusicApp._onToggleLoop,
       stopTrack: YandexMusicApp._onStopTrack,
-      refreshTab: YandexMusicApp._onRefreshTab
+      refreshTab: YandexMusicApp._onRefreshTab,
+      syncPlayer: YandexMusicApp._onSyncPlayer
     }
   };
 
@@ -391,5 +392,10 @@ export class YandexMusicApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static _onStopTrack() {
     this.player.stop();
     this.render();
+  }
+
+  static _onSyncPlayer() {
+    this.player.requestSync();
+    ui.notifications.info(game.i18n.localize("YM.Player.SyncRequested"));
   }
 }

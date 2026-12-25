@@ -4,6 +4,7 @@ export const SOCKET_NAME = `module.${MODULE_ID}`;
 export const SETTINGS = {
   OAUTH_TOKEN: "oauthToken",
   PROXY_URL: "proxyUrl",
+  PROXY_AUDIO: "proxyAudio",
   DEFAULT_VOLUME: "defaultVolume"
 };
 
@@ -32,6 +33,16 @@ export function registerSettings(onConfigChange) {
     onChange: () => onConfigChange?.()
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.PROXY_AUDIO, {
+    name: "YM.Settings.ProxyAudio.Name",
+    hint: "YM.Settings.ProxyAudio.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: () => onConfigChange?.()
+  });
+
   game.settings.register(MODULE_ID, SETTINGS.DEFAULT_VOLUME, {
     name: "YM.Settings.DefaultVolume.Name",
     hint: "YM.Settings.DefaultVolume.Hint",
@@ -47,13 +58,14 @@ export function registerSettings(onConfigChange) {
 /**
  * Reads GM-side API configuration from Foundry settings.
  * Never returns the OAuth token on non-GM clients.
- * @returns {{ token: string, proxyUrl: string, defaultVolume: number }}
+ * @returns {{ token: string, proxyUrl: string, proxyAudio: boolean, defaultVolume: number }}
  */
 export function getModuleConfig() {
   const isGM = Boolean(game.user?.isGM);
   return {
     token: isGM ? String(game.settings.get(MODULE_ID, SETTINGS.OAUTH_TOKEN) || "") : "",
     proxyUrl: String(game.settings.get(MODULE_ID, SETTINGS.PROXY_URL) || ""),
+    proxyAudio: Boolean(game.settings.get(MODULE_ID, SETTINGS.PROXY_AUDIO)),
     defaultVolume: Number(game.settings.get(MODULE_ID, SETTINGS.DEFAULT_VOLUME) ?? 0.5)
   };
 }

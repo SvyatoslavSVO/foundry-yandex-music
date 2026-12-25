@@ -15,6 +15,10 @@
         "Name": "CORS Proxy URL (Optional)",
         "Hint": "Proxy server address to bypass browser CORS restrictions (e.g., https://your-proxy.workers.dev or http://localhost:8787)."
       },
+      "ProxyAudio": {
+        "Name": "Proxy audio streams for players",
+        "Hint": "Disabled by default: direct MP3 links are sent to players (HTML5 audio does not require CORS). Enable only with a public HTTPS proxy reachable by all players."
+      },
       "DefaultVolume": {
         "Name": "Default Volume",
         "Hint": "Initial volume for the built-in Yandex Music player (0.0 – 1.0)."
@@ -55,7 +59,9 @@
       "Prev": "Previous Track",
       "Next": "Next Track",
       "Loop": "Loop Track",
-      "NonGmNotice": "Playback is controlled by the GM. You receive the synchronized stream and can adjust your local volume below."
+      "NonGmNotice": "Playback is controlled by the GM. You receive the synchronized stream and can adjust your local volume below.",
+      "SyncButton": "Enable / Sync Audio",
+      "SyncRequested": "Sync request sent to GM..."
     },
     "Import": {
       "Started": "Importing tracks into Foundry playlist...",

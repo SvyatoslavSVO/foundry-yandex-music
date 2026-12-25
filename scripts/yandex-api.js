@@ -5,6 +5,29 @@ export const YANDEX_SIGN_SALT = "XGRlBW9FXlekgbPrRHuSiA";
 export const YANDEX_CLIENT_HEADER = "YandexMusicAndroid/24023621";
 
 /**
+ * Checks whether a proxy URL points to a local/loopback address unreachable by remote players.
+ * @param {string} [proxyUrl]
+ * @returns {boolean}
+ */
+export function isLocalProxyUrl(proxyUrl = "") {
+  const trimmed = (proxyUrl || "").trim();
+  if (!trimmed) return false;
+  try {
+    const { hostname } = new URL(trimmed);
+    return (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === "::1" ||
+      hostname === "[::1]" ||
+      hostname === "0.0.0.0" ||
+      hostname.endsWith(".local")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Wraps a target URL through the configured CORS proxy if proxyUrl is provided.
  * @param {string} targetUrl
  * @param {string} [proxyUrl]
@@ -366,10 +389,13 @@ export class YandexMusicAPI {
   /**
    * Resolves a direct (or proxied) temporary MP3 stream URL for a track.
    * Safe to share with connected players because it contains no OAuth token.
+   * By default, returns directUrl as streamUrl because HTML5 <audio> does not require CORS,
+   * and never wraps audio streams in a localhost proxy URL that remote players cannot reach.
    * @param {string|number} trackId
+   * @param {{ proxyAudio?: boolean }} [options]
    * @returns {Promise<{ directUrl: string, streamUrl: string, bitrateInKbps: number }>}
    */
-  async getTrackStreamUrl(trackId) {
+  async getTrackStreamUrl(trackId, { proxyAudio = false } = {}) {
     const infoResponse = await this.request(`/tracks/${trackId}/download-info`);
     const best = selectBestDownloadInfo(infoResponse?.result || []);
 
@@ -388,7 +414,8 @@ export class YandexMusicAPI {
     const xmlText = await xmlResp.text();
     const parsed = parseDownloadInfoXml(xmlText);
     const directUrl = buildDirectTrackUrl(parsed);
-    const streamUrl = buildProxiedUrl(directUrl, this.proxyUrl);
+    const useProxyForStream = Boolean(proxyAudio && this.proxyUrl && !isLocalProxyUrl(this.proxyUrl));
+    const streamUrl = useProxyForStream ? buildProxiedUrl(directUrl, this.proxyUrl) : directUrl;
 
     return {
       directUrl,

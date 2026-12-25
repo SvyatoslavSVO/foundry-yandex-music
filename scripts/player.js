@@ -44,9 +44,11 @@ export class YandexMusicPlayer {
   /**
    * @param {import("./yandex-api.js").YandexMusicAPI} api
    * @param {number} [initialVolume=0.5]
+   * @param {{ proxyAudio?: boolean }} [options]
    */
-  constructor(api, initialVolume = 0.5) {
+  constructor(api, initialVolume = 0.5, { proxyAudio = false } = {}) {
     this.api = api;
+    this.proxyAudio = Boolean(proxyAudio);
     this.audio = new Audio();
     this.audio.preload = "auto";
     this.audio.volume = Math.min(1, Math.max(0, initialVolume));
@@ -62,7 +64,12 @@ export class YandexMusicPlayer {
     };
 
     this._listeners = new Set();
+    this._unlockPending = false;
     this._bindAudioEvents();
+  }
+
+  setProxyAudio(enabled) {
+    this.proxyAudio = Boolean(enabled);
   }
 
   _bindAudioEvents() {
@@ -139,11 +146,19 @@ export class YandexMusicPlayer {
     });
 
     if (!game.user?.isGM) {
-      game.socket.emit(
-        SOCKET_NAME,
-        buildSocketPayload("requestState", { requesterId: game.user?.id || "" })
-      );
+      this.requestSync();
     }
+  }
+
+  /**
+   * Player action: requests the current track and timecode from the active GM.
+   */
+  requestSync() {
+    if (game.user?.isGM || !game.socket) return;
+    game.socket.emit(
+      SOCKET_NAME,
+      buildSocketPayload("requestState", { requesterId: game.user?.id || "" })
+    );
   }
 
   _emit(action, data = {}) {
@@ -262,14 +277,38 @@ export class YandexMusicPlayer {
   async _safePlay() {
     try {
       await this.audio.play();
+      this._unlockPending = false;
     } catch (err) {
       if (err?.name === "NotAllowedError") {
         ui.notifications?.warn(game.i18n.localize("YM.Errors.AutoplayBlocked"));
+        this._armAutoplayUnlock();
       } else {
         console.error("foundry-yandex-music | Audio playback failed:", err);
       }
       this.state.isPlaying = false;
     }
+  }
+
+  _armAutoplayUnlock() {
+    if (this._unlockPending || typeof window === "undefined") return;
+    this._unlockPending = true;
+
+    const unlock = async () => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+      this._unlockPending = false;
+      if (!this.state.streamUrl) return;
+      try {
+        await this.audio.play();
+        this.state.isPlaying = true;
+        this._notify();
+      } catch (err) {
+        console.warn("foundry-yandex-music | Unlock playback retry failed:", err);
+      }
+    };
+
+    window.addEventListener("pointerdown", unlock, { capture: true, once: true });
+    window.addEventListener("keydown", unlock, { capture: true, once: true });
   }
 
   /**
@@ -291,7 +330,9 @@ export class YandexMusicPlayer {
       this.state.queueIndex = this.state.queue.findIndex((t) => String(t.id) === String(track.id));
     }
 
-    const { streamUrl } = await this.api.getTrackStreamUrl(track.id);
+    const { streamUrl } = await this.api.getTrackStreamUrl(track.id, {
+      proxyAudio: this.proxyAudio
+    });
     this.state.track = track;
     this.state.streamUrl = streamUrl;
     this.state.isPlaying = true;
@@ -405,7 +446,9 @@ export class YandexMusicPlayer {
     const soundsData = [];
     for (const track of tracks) {
       try {
-        const { streamUrl } = await this.api.getTrackStreamUrl(track.id);
+        const { streamUrl } = await this.api.getTrackStreamUrl(track.id, {
+          proxyAudio: this.proxyAudio
+        });
         soundsData.push({
           name: `${track.artists} — ${track.title}`,
           path: streamUrl,

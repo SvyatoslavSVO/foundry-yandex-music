@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { md5 } from "../scripts/md5.js";
 import {
   YANDEX_SIGN_SALT,
+  isLocalProxyUrl,
   buildProxiedUrl,
   buildCoverUrl,
   generateTrackSign,
@@ -147,13 +148,30 @@ test("YandexMusicAPI.getTrackStreamUrl resolves direct and proxied MP3 URL", asy
   const expectedDirect = `https://s1.storage.yandex.net/get-mp3/${expectedSign}/111/rmusic/a/b`;
 
   assert.equal(result.directUrl, expectedDirect);
-  assert.equal(
-    result.streamUrl,
-    `https://proxy.example.dev/?url=${encodeURIComponent(expectedDirect)}`
-  );
+  // By default proxyAudio is false so players receive direct CDN URL
+  assert.equal(result.streamUrl, expectedDirect);
   assert.equal(result.bitrateInKbps, 320);
   assert.equal(calls.length, 2);
   assert.equal(calls[0].opts.headers.Authorization, "OAuth y0_secret_token");
+
+  // With proxyAudio: true and a public proxy, streamUrl is proxied
+  const proxiedResult = await api.getTrackStreamUrl("555", { proxyAudio: true });
+  assert.equal(
+    proxiedResult.streamUrl,
+    `https://proxy.example.dev/?url=${encodeURIComponent(expectedDirect)}`
+  );
+
+  // With a localhost proxy, streamUrl stays direct even if proxyAudio is true
+  const localApi = new YandexMusicAPI({
+    token: "y0_secret_token",
+    proxyUrl: "http://localhost:8787",
+    fetchImpl: mockFetch
+  });
+  const localResult = await localApi.getTrackStreamUrl("555", { proxyAudio: true });
+  assert.equal(localResult.streamUrl, expectedDirect);
+  assert.equal(isLocalProxyUrl("http://localhost:8787"), true);
+  assert.equal(isLocalProxyUrl("http://127.0.0.1:8787"), true);
+  assert.equal(isLocalProxyUrl("https://my-proxy.workers.dev"), false);
 });
 
 test("buildSocketPayload never leaks OAuth token or extra sensitive fields", () => {
